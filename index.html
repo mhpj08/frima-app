@@ -1,0 +1,932 @@
+<!DOCTYPE html>
+<!-- saved from url=(0210)file:///C:/Users/moheu/OneDrive/%E3%83%87%E3%82%B9%E3%82%AF%E3%83%88%E3%83%83%E3%83%97/%E8%AB%8B%E6%B1%82%E6%9B%B8/%E3%83%95%E3%83%AA%E3%83%9E%E5%A3%B2%E4%B8%8A%E7%AE%A1%E7%90%86%E3%82%A2%E3%83%97%E3%83%AA.html -->
+<html lang="ja"><head><meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>フリマ売上管理アプリ</title>
+<style>
+:root {
+  --bg:#0A0A0F;--surface:#13131A;--surface2:#1C1C26;--border:#2A2A38;
+  --accent:#4F8EF7;--accent2:#34D89A;--accent3:#F7924F;--accent4:#C47BF7;--accent5:#F75F9A;
+  --danger:#F75F5F;--text:#F0F0F8;--text2:#8888AA;--text3:#555570;--input-bg:#0F0F18;
+  --radius:14px;--radius-sm:8px;
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;}
+body{font-family:'Hiragino Sans','Noto Sans JP',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;max-width:480px;margin:0 auto;padding-bottom:80px;}
+.header{position:sticky;top:0;z-index:100;background:rgba(10,10,15,0.95);backdrop-filter:blur(12px);border-bottom:1px solid var(--border);padding:14px 16px 10px;}
+.header-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;}
+.app-title{font-size:14px;font-weight:700;}
+.app-sub{font-size:10px;color:var(--text2);margin-top:1px;}
+.tabs{display:flex;gap:4px;}
+.tab{flex:1;padding:7px 4px;border:none;border-radius:var(--radius-sm);background:transparent;color:var(--text2);font-size:10px;font-weight:600;cursor:pointer;transition:all 0.2s;}
+.tab.active{background:var(--accent);color:#fff;}
+.main{padding:16px;}
+.page{display:none;}
+.page.active{display:block;}
+
+/* サマリーカード */
+.summary-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:16px;}
+.summary-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:14px;position:relative;overflow:hidden;}
+.summary-card::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;}
+.summary-card.blue::before{background:var(--accent);}
+.summary-card.green::before{background:var(--accent2);}
+.summary-card.orange::before{background:var(--accent3);}
+.summary-card.purple::before{background:var(--accent4);}
+.summary-card.pink::before{background:var(--accent5);}
+.summary-card.red::before{background:var(--danger);}
+.summary-card.full{grid-column:1/-1;}
+.card-label{font-size:10px;color:var(--text2);font-weight:600;letter-spacing:0.5px;text-transform:uppercase;margin-bottom:6px;}
+.card-value{font-size:22px;font-weight:800;letter-spacing:-0.5px;}
+.card-value.blue{color:var(--accent);}.card-value.green{color:var(--accent2);}.card-value.orange{color:var(--accent3);}
+.card-value.purple{color:var(--accent4);}.card-value.pink{color:var(--accent5);}.card-value.red{color:var(--danger);}
+.card-sub{font-size:10px;color:var(--text3);margin-top:3px;}
+
+.section-title{font-size:11px;font-weight:700;color:var(--text2);letter-spacing:0.8px;text-transform:uppercase;margin-bottom:10px;margin-top:20px;display:flex;align-items:center;gap:6px;}
+.section-title::after{content:'';flex:1;height:1px;background:var(--border);}
+
+/* フォーム */
+.form-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:16px;margin-bottom:12px;}
+.form-row{margin-bottom:12px;}
+.form-row:last-child{margin-bottom:0;}
+.form-row-2{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px;}
+.form-row-3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-bottom:12px;}
+label{display:block;font-size:10px;font-weight:700;color:var(--text2);letter-spacing:0.5px;text-transform:uppercase;margin-bottom:5px;}
+input,select{width:100%;background:var(--input-bg);border:1px solid var(--border);border-radius:var(--radius-sm);padding:10px 12px;color:var(--text);font-size:14px;font-family:inherit;outline:none;transition:border-color 0.2s;-webkit-appearance:none;}
+input:focus,select:focus{border-color:var(--accent);}
+input[type="number"]{-moz-appearance:textfield;}
+input[type="number"]::-webkit-outer-spin-button,input[type="number"]::-webkit-inner-spin-button{-webkit-appearance:none;}
+select{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M0 0l5 6 5-6z' fill='%238888AA'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 12px center;padding-right:32px;}
+select option{background:#1C1C26;}
+
+/* 手数料入力グループ */
+.fee-group{display:grid;grid-template-columns:1fr auto;gap:0;margin-bottom:4px;}
+.fee-group input{border-radius:var(--radius-sm) 0 0 var(--radius-sm);}
+.fee-unit{background:var(--surface2);border:1px solid var(--border);border-left:none;border-radius:0 var(--radius-sm) var(--radius-sm) 0;padding:10px 12px;color:var(--text2);font-size:13px;font-weight:700;white-space:nowrap;display:flex;align-items:center;}
+.fee-auto{font-size:11px;color:var(--accent2);margin-top:3px;}
+
+.auto-calc{background:rgba(79,142,247,0.08);border:1px solid rgba(79,142,247,0.2);border-radius:var(--radius-sm);padding:12px;margin-bottom:12px;}
+.auto-calc-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;}
+.auto-item{text-align:center;}
+.auto-label{font-size:9px;color:var(--text2);font-weight:600;letter-spacing:0.3px;margin-bottom:3px;}
+.auto-value{font-size:13px;font-weight:700;color:var(--accent);}
+.auto-value.green{color:var(--accent2);}.auto-value.orange{color:var(--accent3);}.auto-value.pink{color:var(--accent5);}
+
+/* ボタン */
+.btn{width:100%;padding:14px;border:none;border-radius:var(--radius);font-size:14px;font-weight:700;cursor:pointer;transition:all 0.2s;}
+.btn-primary{background:var(--accent);color:#fff;}
+.btn-primary:active{opacity:0.8;transform:scale(0.98);}
+.btn-secondary{background:var(--surface2);color:var(--text);border:1px solid var(--border);margin-top:8px;}
+.btn-danger{background:rgba(247,95,95,0.1);color:var(--danger);border:1px solid rgba(247,95,95,0.2);padding:8px;font-size:12px;border-radius:var(--radius-sm);width:auto;}
+.btn-sm{padding:6px 10px;font-size:11px;width:auto;border-radius:var(--radius-sm);}
+.mt8{margin-top:8px;}
+
+/* 商品カード */
+.deal-list{display:flex;flex-direction:column;gap:10px;}
+.deal-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:14px;position:relative;overflow:hidden;}
+.deal-header{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:8px;}
+.deal-product-name{font-size:14px;font-weight:700;}
+.deal-meta{font-size:10px;margin-top:2px;}
+.deal-badge{font-size:9px;font-weight:700;padding:3px 8px;border-radius:4px;letter-spacing:0.3px;white-space:nowrap;}
+.deal-period{font-size:10px;color:var(--text2);margin-bottom:8px;}
+.deal-numbers{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:8px;}
+.deal-num{background:var(--input-bg);border-radius:6px;padding:6px 8px;text-align:center;}
+.deal-num-label{font-size:8px;color:var(--text3);font-weight:600;letter-spacing:0.3px;margin-bottom:2px;}
+.deal-num-value{font-size:12px;font-weight:700;}
+.deal-num-value.profit{color:var(--accent2);}.deal-num-value.rate{color:var(--accent3);}.deal-num-value.days{color:var(--accent4);}
+.deal-actions{display:flex;justify-content:flex-end;margin-top:10px;gap:6px;}
+
+/* 月次・媒体別 */
+.month-list,.platform-list{display:flex;flex-direction:column;gap:8px;}
+.month-card,.platform-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:14px;}
+.month-header,.platform-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;}
+.month-name,.platform-name{font-size:13px;font-weight:700;}
+.month-count,.platform-count{font-size:10px;color:var(--text2);}
+.month-numbers{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;}
+.month-item{text-align:center;}
+.month-label{font-size:9px;color:var(--text3);font-weight:600;letter-spacing:0.3px;margin-bottom:3px;}
+.month-value{font-size:13px;font-weight:700;}
+.month-value.blue{color:var(--accent);}.month-value.green{color:var(--accent2);}.month-value.orange{color:var(--accent3);}
+.platform-bar{height:3px;background:var(--border);border-radius:2px;margin-bottom:10px;overflow:hidden;}
+.platform-bar-fill{height:100%;border-radius:2px;transition:width 0.6s ease;}
+
+/* グラフ */
+.chart-wrap{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:16px;margin-bottom:12px;}
+.chart-title{font-size:12px;font-weight:700;color:var(--text);margin-bottom:12px;}
+.chart-legend{display:flex;gap:10px;margin-bottom:12px;flex-wrap:wrap;}
+.legend-item{display:flex;align-items:center;gap:5px;font-size:10px;color:var(--text2);}
+.legend-dot{width:8px;height:8px;border-radius:50%;flex-shrink:0;}
+.chart-toggle{display:flex;gap:6px;margin-bottom:14px;overflow-x:auto;padding-bottom:4px;}
+.chart-toggle::-webkit-scrollbar{display:none;}
+.chart-btn{flex-shrink:0;padding:5px 12px;border:1px solid var(--border);border-radius:20px;background:transparent;color:var(--text2);font-size:11px;font-weight:600;cursor:pointer;white-space:nowrap;}
+.chart-btn.active{background:var(--accent);border-color:var(--accent);color:#fff;}
+
+/* フィルター */
+.filter-row{display:flex;gap:6px;margin-bottom:14px;overflow-x:auto;padding-bottom:4px;-ms-overflow-style:none;scrollbar-width:none;}
+.filter-row::-webkit-scrollbar{display:none;}
+.filter-chip{flex-shrink:0;padding:5px 12px;border:1px solid var(--border);border-radius:20px;background:transparent;color:var(--text2);font-size:11px;font-weight:600;cursor:pointer;white-space:nowrap;}
+.filter-chip.active{background:var(--accent);border-color:var(--accent);color:#fff;}
+
+/* 設定 */
+.settings-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:16px;margin-bottom:12px;}
+.settings-title{font-size:12px;font-weight:700;color:var(--text);margin-bottom:12px;}
+.type-item{display:flex;align-items:center;gap:8px;margin-bottom:10px;}
+.type-dot{width:10px;height:10px;border-radius:50%;flex-shrink:0;}
+.type-color{width:36px;height:36px;border-radius:var(--radius-sm);border:1px solid var(--border);background:var(--input-bg);cursor:pointer;overflow:hidden;position:relative;flex-shrink:0;}
+.type-color input[type="color"]{width:100%;height:100%;border:none;padding:0;cursor:pointer;opacity:0;position:absolute;top:0;left:0;}
+
+/* モーダル */
+.modal-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,0.7);z-index:300;align-items:flex-end;}
+.modal-overlay.open{display:flex;}
+.modal{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius) var(--radius) 0 0;width:100%;max-height:92vh;overflow-y:auto;padding:20px 16px;}
+.modal-title{font-size:16px;font-weight:800;margin-bottom:16px;display:flex;justify-content:space-between;align-items:center;}
+.modal-close{background:var(--surface2);border:none;color:var(--text2);font-size:16px;cursor:pointer;width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;}
+
+.empty{text-align:center;padding:48px 20px;color:var(--text3);}
+.empty-icon{font-size:36px;margin-bottom:12px;}
+.empty-text{font-size:13px;}
+.toast{position:fixed;bottom:90px;left:50%;transform:translateX(-50%) translateY(20px);background:var(--accent2);color:#000;padding:10px 20px;border-radius:20px;font-size:13px;font-weight:700;opacity:0;transition:all 0.3s;z-index:200;white-space:nowrap;}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0);}
+canvas{width:100%!important;display:block;}
+</style>
+<script src="./index_files/chart.umd.min.js.ダウンロード"></script><script src="./index_files/chart.umd.min(1).js.ダウンロード"></script></head>
+<body>
+
+<div class="header">
+  <div class="header-top">
+    <div>
+      <div class="app-title">フリマ売上管理</div>
+      <div class="app-sub">メルカリ・BASE・STORES・Yahooフリマ対応</div>
+    </div>
+    <button class="btn-danger btn-sm" onclick="showPage(&#39;settings&#39;)">⚙️ 設定</button>
+  </div>
+  <div class="tabs">
+    <button class="tab active" onclick="showPage(&#39;dashboard&#39;)">ホーム</button>
+    <button class="tab" onclick="showPage(&#39;deals&#39;)">商品</button>
+    <button class="tab" onclick="showPage(&#39;graph&#39;)">グラフ</button>
+    <button class="tab" onclick="showPage(&#39;monthly&#39;)">月次</button>
+    <button class="tab" onclick="showPage(&#39;platforms&#39;)">媒体別</button>
+  </div>
+</div>
+
+<div class="main">
+
+  <!-- ダッシュボード -->
+  <div class="page active" id="page-dashboard">
+    <div class="summary-grid">
+      <div class="summary-card blue">
+        <div class="card-label">今月売上</div>
+        <div class="card-value blue" id="this-month-sales">¥0</div>
+        <div class="card-sub" id="this-month-label">2026年5月</div>
+      </div>
+      <div class="summary-card green">
+        <div class="card-label">今月利益</div>
+        <div class="card-value green" id="this-month-profit">¥0</div>
+        <div class="card-sub" id="this-month-rate">利益率 0.0%</div>
+      </div>
+      <div class="summary-card orange">
+        <div class="card-label">累計売上</div>
+        <div class="card-value orange" id="total-sales">¥0</div>
+        <div class="card-sub" id="total-rate-sub">利益率 0.0%</div>
+      </div>
+      <div class="summary-card green">
+        <div class="card-label">累計利益</div>
+        <div class="card-value green" id="total-profit">¥0</div>
+        <div class="card-sub" id="total-sub">累計 0件</div>
+      </div>
+      <div class="summary-card blue">
+        <div class="card-label">総販売数</div>
+        <div class="card-value blue" id="total-deals">0</div>
+        <div class="card-sub">件</div>
+      </div>
+      <div class="summary-card green">
+        <div class="card-label">平均販売期間</div>
+        <div class="card-value green" id="avg-days">—</div>
+        <div class="card-sub">日</div>
+      </div>
+    </div>
+    <div class="section-title">カテゴリー別</div>
+    <div class="summary-grid" id="category-grid"><div class="summary-card pink"><div class="card-label">仕入品</div><div class="card-value pink">0</div><div class="card-sub">件</div></div><div class="summary-card blue"><div class="card-label">不用品</div><div class="card-value blue">0</div><div class="card-sub">件</div></div><div class="summary-card green"><div class="card-label">無在庫販売品</div><div class="card-value green">0</div><div class="card-sub">件</div></div><div class="summary-card orange"><div class="card-label">その他</div><div class="card-value orange">0</div><div class="card-sub">件</div></div></div>
+    <div class="section-title">最近の販売</div>
+    <div id="recent-deals"><div class="empty"><div class="empty-icon">🛍️</div><div class="empty-text">商品がありません</div></div></div>
+    <button class="btn btn-primary mt8" onclick="openAddModal()">＋ 商品を追加する</button>
+  </div>
+
+  <!-- 商品一覧 -->
+  <div class="page" id="page-deals">
+    <div class="filter-row" id="filter-row"><button class="filter-chip active" onclick="setFilter(&#39;all&#39;,this)">すべて</button><button class="filter-chip" onclick="setFilter(&#39;メルカリ&#39;,this)">メルカリ</button><button class="filter-chip" onclick="setFilter(&#39;BASE&#39;,this)">BASE</button><button class="filter-chip" onclick="setFilter(&#39;STORES&#39;,this)">STORES</button><button class="filter-chip" onclick="setFilter(&#39;Yahooフリマ&#39;,this)">Yahooフリマ</button><button class="filter-chip" onclick="setFilter(&#39;その他&#39;,this)">その他</button><button class="filter-chip" onclick="setFilter(&#39;仕入品&#39;,this)">仕入品</button><button class="filter-chip" onclick="setFilter(&#39;不用品&#39;,this)">不用品</button><button class="filter-chip" onclick="setFilter(&#39;無在庫販売品&#39;,this)">無在庫販売品</button><button class="filter-chip" onclick="setFilter(&#39;その他&#39;,this)">その他</button></div>
+    <div class="deal-list" id="deal-list"><div class="empty"><div class="empty-icon">🛍️</div><div class="empty-text">商品がありません</div></div></div>
+    <button class="btn btn-primary mt8" onclick="openAddModal()">＋ 商品を追加する</button>
+  </div>
+
+  <!-- グラフ -->
+  <div class="page" id="page-graph">
+    <div class="chart-toggle">
+      <button class="chart-btn active" onclick="setChartMode(&#39;daily&#39;,this)">日別</button>
+      <button class="chart-btn" onclick="setChartMode(&#39;monthly&#39;,this)">月次</button>
+      <button class="chart-btn" onclick="setChartMode(&#39;yearly&#39;,this)">年間</button>
+      <button class="chart-btn" onclick="setChartMode(&#39;platform&#39;,this)">媒体別</button>
+      <button class="chart-btn" onclick="setChartMode(&#39;category&#39;,this)">カテゴリー</button>
+    </div>
+    <div class="chart-wrap">
+      <div class="chart-title" id="chart-title-text">日別売上（媒体ごとに色分け）</div>
+      <div class="chart-legend" id="chart-legend"><div class="legend-item"><div class="legend-dot" style="background:#F75F9A"></div>メルカリ</div><div class="legend-item"><div class="legend-dot" style="background:#4F8EF7"></div>BASE</div><div class="legend-item"><div class="legend-dot" style="background:#34D89A"></div>STORES</div><div class="legend-item"><div class="legend-dot" style="background:#F7924F"></div>Yahooフリマ</div><div class="legend-item"><div class="legend-dot" style="background:#C47BF7"></div>その他</div></div>
+      <canvas id="main-chart" height="220" style="display: block; box-sizing: border-box; height: 220px; width: 414px;" width="414"></canvas>
+    </div>
+    <div class="chart-wrap" id="sub-chart-wrap" style="display: block;">
+      <div class="chart-title" id="sub-chart-title">日別純利益（媒体ごとに色分け）</div>
+      <canvas id="sub-chart" height="180" style="display: block; box-sizing: border-box; height: 180px; width: 414px;" width="414"></canvas>
+    </div>
+  </div>
+
+  <!-- 月次 -->
+  <div class="page" id="page-monthly">
+    <div class="month-list" id="month-list"><div class="empty"><div class="empty-icon">📊</div><div class="empty-text">データがありません</div></div></div>
+  </div>
+
+  <!-- 媒体別 -->
+  <div class="page" id="page-platforms">
+    <div class="platform-list" id="platform-list"><div class="empty"><div class="empty-icon">🏪</div><div class="empty-text">データがありません</div></div></div>
+  </div>
+
+  <!-- 設定 -->
+  <div class="page" id="page-settings">
+    <div class="settings-card">
+      <div class="settings-title">🛍️ 販売媒体のカスタマイズ</div>
+      <p style="font-size:11px;color:var(--text2);margin-bottom:14px;">媒体名・色を自由に変更できます。変更後は「保存」を押してください。</p>
+      <div id="platform-settings">
+    <div class="type-item">
+      <div class="type-dot" style="background:#F75F9A"></div>
+      <input style="flex:1;background:var(--input-bg);border:1px solid var(--border);border-radius:var(--radius-sm);padding:8px 10px;color:var(--text);font-size:13px;font-family:inherit;outline:none;" type="text" value="メルカリ" id="pname-0">
+      <div class="type-color" style="background:#F75F9A">
+        <input type="color" value="#F75F9A" id="pcolor-0" onchange="this.parentNode.style.background=this.value;document.querySelectorAll(&#39;#platform-settings .type-dot&#39;)[0].style.background=this.value;">
+      </div>
+    </div>
+    <div class="type-item">
+      <div class="type-dot" style="background:#4F8EF7"></div>
+      <input style="flex:1;background:var(--input-bg);border:1px solid var(--border);border-radius:var(--radius-sm);padding:8px 10px;color:var(--text);font-size:13px;font-family:inherit;outline:none;" type="text" value="BASE" id="pname-1">
+      <div class="type-color" style="background:#4F8EF7">
+        <input type="color" value="#4F8EF7" id="pcolor-1" onchange="this.parentNode.style.background=this.value;document.querySelectorAll(&#39;#platform-settings .type-dot&#39;)[1].style.background=this.value;">
+      </div>
+    </div>
+    <div class="type-item">
+      <div class="type-dot" style="background:#34D89A"></div>
+      <input style="flex:1;background:var(--input-bg);border:1px solid var(--border);border-radius:var(--radius-sm);padding:8px 10px;color:var(--text);font-size:13px;font-family:inherit;outline:none;" type="text" value="STORES" id="pname-2">
+      <div class="type-color" style="background:#34D89A">
+        <input type="color" value="#34D89A" id="pcolor-2" onchange="this.parentNode.style.background=this.value;document.querySelectorAll(&#39;#platform-settings .type-dot&#39;)[2].style.background=this.value;">
+      </div>
+    </div>
+    <div class="type-item">
+      <div class="type-dot" style="background:#F7924F"></div>
+      <input style="flex:1;background:var(--input-bg);border:1px solid var(--border);border-radius:var(--radius-sm);padding:8px 10px;color:var(--text);font-size:13px;font-family:inherit;outline:none;" type="text" value="Yahooフリマ" id="pname-3">
+      <div class="type-color" style="background:#F7924F">
+        <input type="color" value="#F7924F" id="pcolor-3" onchange="this.parentNode.style.background=this.value;document.querySelectorAll(&#39;#platform-settings .type-dot&#39;)[3].style.background=this.value;">
+      </div>
+    </div>
+    <div class="type-item">
+      <div class="type-dot" style="background:#C47BF7"></div>
+      <input style="flex:1;background:var(--input-bg);border:1px solid var(--border);border-radius:var(--radius-sm);padding:8px 10px;color:var(--text);font-size:13px;font-family:inherit;outline:none;" type="text" value="その他" id="pname-4">
+      <div class="type-color" style="background:#C47BF7">
+        <input type="color" value="#C47BF7" id="pcolor-4" onchange="this.parentNode.style.background=this.value;document.querySelectorAll(&#39;#platform-settings .type-dot&#39;)[4].style.background=this.value;">
+      </div>
+    </div></div>
+      <button class="btn btn-primary mt8" onclick="savePlatforms()">保存する</button>
+    </div>
+    <div class="settings-card">
+      <div class="settings-title">🏷️ カテゴリーのカスタマイズ</div>
+      <p style="font-size:11px;color:var(--text2);margin-bottom:14px;">カテゴリー名を自由に変更できます。変更後は「保存」を押してください。</p>
+      <div id="category-settings">
+    <div class="type-item">
+      <div style="width:10px;height:10px;border-radius:50%;background:var(--text2);flex-shrink:0;"></div>
+      <input style="flex:1;background:var(--input-bg);border:1px solid var(--border);border-radius:var(--radius-sm);padding:8px 10px;color:var(--text);font-size:13px;font-family:inherit;outline:none;" type="text" value="仕入品" id="cname-0">
+    </div>
+    <div class="type-item">
+      <div style="width:10px;height:10px;border-radius:50%;background:var(--text2);flex-shrink:0;"></div>
+      <input style="flex:1;background:var(--input-bg);border:1px solid var(--border);border-radius:var(--radius-sm);padding:8px 10px;color:var(--text);font-size:13px;font-family:inherit;outline:none;" type="text" value="不用品" id="cname-1">
+    </div>
+    <div class="type-item">
+      <div style="width:10px;height:10px;border-radius:50%;background:var(--text2);flex-shrink:0;"></div>
+      <input style="flex:1;background:var(--input-bg);border:1px solid var(--border);border-radius:var(--radius-sm);padding:8px 10px;color:var(--text);font-size:13px;font-family:inherit;outline:none;" type="text" value="無在庫販売品" id="cname-2">
+    </div>
+    <div class="type-item">
+      <div style="width:10px;height:10px;border-radius:50%;background:var(--text2);flex-shrink:0;"></div>
+      <input style="flex:1;background:var(--input-bg);border:1px solid var(--border);border-radius:var(--radius-sm);padding:8px 10px;color:var(--text);font-size:13px;font-family:inherit;outline:none;" type="text" value="その他" id="cname-3">
+    </div></div>
+      <button class="btn btn-primary mt8" onclick="saveCategories()">保存する</button>
+    </div>
+    <div class="settings-card">
+      <div class="settings-title">🗑️ データ管理</div>
+      <button class="btn btn-secondary" onclick="exportData()" style="margin-top:0;">データをエクスポート（JSON）</button>
+      <button class="btn btn-secondary" onclick="importData()">データをインポート（JSON）</button>
+      <input type="file" id="import-file" accept=".json" style="display:none;" onchange="handleImport(event)">
+      <button class="btn mt8" onclick="if(confirm(&#39;全データを削除しますか？&#39;))clearData()" style="background:rgba(247,95,95,0.1);color:var(--danger);border:1px solid rgba(247,95,95,0.2);">全データを削除</button>
+    </div>
+  </div>
+</div>
+
+<!-- 商品追加モーダル -->
+<div class="modal-overlay" id="add-modal">
+  <div class="modal">
+    <div class="modal-title">
+      <span id="modal-title-text">商品を追加</span>
+      <button class="modal-close" onclick="closeModal()">✕</button>
+    </div>
+
+    <div class="form-card">
+      <div class="form-row">
+        <label>商品名</label>
+        <input type="text" id="f-product" placeholder="例：ブランドバッグ〇〇">
+      </div>
+      <div class="form-row-2">
+        <div>
+          <label>販売媒体</label>
+          <select id="f-platform"></select>
+        </div>
+        <div>
+          <label>カテゴリー</label>
+          <select id="f-category"></select>
+        </div>
+      </div>
+      <div class="form-row-2">
+        <div>
+          <label>掲載開始日</label>
+          <input type="date" id="f-list-date" oninput="calcAuto()">
+        </div>
+        <div>
+          <label>販売日</label>
+          <input type="date" id="f-date" oninput="calcAuto()">
+        </div>
+      </div>
+      <div class="auto-calc" style="margin-bottom:0;">
+        <div style="text-align:center;">
+          <div class="auto-label">販売期間（掲載日から販売日まで）</div>
+          <div class="auto-value orange" id="a-period" style="font-size:18px;margin-top:4px;">— 日</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="form-card">
+      <div class="form-row-2">
+        <div>
+          <label>仕入単価（税抜）</label>
+          <input type="number" id="f-cost" placeholder="0" oninput="calcAuto()">
+        </div>
+        <div>
+          <label>販売単価（税抜）</label>
+          <input type="number" id="f-sell" placeholder="0" oninput="calcAuto()">
+        </div>
+      </div>
+      <div class="form-row-2">
+        <div>
+          <label>手数料率（%）</label>
+          <div class="fee-group">
+            <input type="number" id="f-fee-rate" placeholder="10" oninput="calcAuto()" min="0" max="100" step="0.1">
+            <div class="fee-unit">%</div>
+          </div>
+          <div class="fee-auto" id="fee-auto-text">¥0 自動計算</div>
+        </div>
+        <div>
+          <label>送料（円）</label>
+          <input type="number" id="f-shipping" placeholder="0" oninput="calcAuto()">
+        </div>
+      </div>
+      <div class="form-row">
+        <label>数量</label>
+        <input type="number" id="f-qty" placeholder="1" oninput="calcAuto()">
+      </div>
+
+      <div class="auto-calc">
+        <div class="auto-calc-grid">
+          <div class="auto-item"><div class="auto-label">売上金額</div><div class="auto-value" id="a-sales">¥0</div></div>
+          <div class="auto-item"><div class="auto-label">手数料額</div><div class="auto-value pink" id="a-fee-amt">¥0</div></div>
+          <div class="auto-item"><div class="auto-label">送料合計</div><div class="auto-value pink" id="a-ship-total">¥0</div></div>
+        </div>
+      </div>
+      <div class="auto-calc-grid" style="gap:8px;">
+        <div class="auto-item"><div class="auto-label">仕入合計</div><div class="auto-value" id="a-cost-total">¥0</div></div>
+        <div class="auto-item"><div class="auto-label">純利益</div><div class="auto-value green" id="a-profit">¥0</div></div>
+        <div class="auto-item"><div class="auto-label">利益率</div><div class="auto-value orange" id="a-profit-rate">—%</div></div>
+      </div>
+    </div>
+
+    <div class="form-card">
+      <div class="form-row"><label>備考</label><input type="text" id="f-note" placeholder="メモ・管理番号など"></div>
+    </div>
+
+    <button class="btn btn-primary" onclick="saveDeal()">保存する</button>
+    <button class="btn btn-secondary" onclick="closeModal()">キャンセル</button>
+  </div>
+</div>
+
+<div class="toast" id="toast">商品を削除しました</div>
+
+<script>
+// ===== デフォルト設定 =====
+const DEFAULT_PLATFORMS = [
+  {name:'メルカリ', color:'#F75F9A'},
+  {name:'BASE',     color:'#4F8EF7'},
+  {name:'STORES',   color:'#34D89A'},
+  {name:'Yahooフリマ', color:'#F7924F'},
+  {name:'その他',   color:'#C47BF7'},
+];
+const DEFAULT_CATEGORIES = [
+  {name:'仕入品'},
+  {name:'不用品'},
+  {name:'無在庫販売品'},
+  {name:'その他'},
+];
+
+let deals     = JSON.parse(localStorage.getItem('frima_v4_deals') || '[]');
+let platforms = JSON.parse(localStorage.getItem('frima_v4_platforms') || 'null') || DEFAULT_PLATFORMS;
+let categories= JSON.parse(localStorage.getItem('frima_v4_categories') || 'null') || DEFAULT_CATEGORIES;
+let editId    = null;
+let currentFilter = 'all';
+let chartMode = 'daily';
+let mainChart = null;
+let subChart  = null;
+
+function save() { localStorage.setItem('frima_v4_deals', JSON.stringify(deals)); }
+function savePlatformsStorage() { localStorage.setItem('frima_v4_platforms', JSON.stringify(platforms)); }
+function saveCategoriesStorage() { localStorage.setItem('frima_v4_categories', JSON.stringify(categories)); }
+
+function fmt(n) { return '¥' + Math.round(n||0).toLocaleString(); }
+function fmtShort(n) {
+  const v = Math.round(n||0);
+  if(v>=10000000) return (v/10000000).toFixed(1)+'千万';
+  if(v>=1000000)  return (v/10000).toFixed(0)+'万';
+  if(v>=10000)    return (v/10000).toFixed(1)+'万';
+  return v.toLocaleString();
+}
+function platColor(name) { const p=platforms.find(x=>x.name===name); return p?p.color:'#888888'; }
+function calcDays(a,b) {
+  if(!a||!b) return null;
+  const diff=Math.round((new Date(b)-new Date(a))/(1000*60*60*24));
+  return diff>=0?diff:null;
+}
+
+// ===== 自動計算 =====
+function calcAuto() {
+  const cost     = parseFloat(document.getElementById('f-cost').value)||0;
+  const sell     = parseFloat(document.getElementById('f-sell').value)||0;
+  const feeRate  = parseFloat(document.getElementById('f-fee-rate').value)||0;
+  const shipping = parseFloat(document.getElementById('f-shipping').value)||0;
+  const qty      = parseFloat(document.getElementById('f-qty').value)||1;
+  const listDate = document.getElementById('f-list-date').value;
+  const saleDate = document.getElementById('f-date').value;
+
+  const salesAmt  = sell * qty;
+  const feeAmt    = salesAmt * (feeRate/100);
+  const shipTotal = shipping * qty;
+  const costTotal = cost * qty;
+  const profit    = salesAmt - feeAmt - shipTotal - costTotal;
+  const profitRate= salesAmt>0 ? profit/salesAmt*100 : null;
+  const days      = calcDays(listDate, saleDate);
+
+  document.getElementById('a-sales').textContent      = fmt(salesAmt);
+  document.getElementById('a-fee-amt').textContent    = fmt(feeAmt);
+  document.getElementById('a-ship-total').textContent = fmt(shipTotal);
+  document.getElementById('a-cost-total').textContent = fmt(costTotal);
+  document.getElementById('a-profit').textContent     = fmt(profit);
+  document.getElementById('a-profit-rate').textContent= profitRate!==null?profitRate.toFixed(1)+'%':'—%';
+  document.getElementById('a-period').textContent     = days!==null?days+'日':'— 日';
+  document.getElementById('fee-auto-text').textContent= `${fmt(feeAmt)} 自動計算`;
+}
+
+// ===== モーダル =====
+function buildSelects() {
+  document.getElementById('f-platform').innerHTML  = platforms.map(p=>`<option value="${p.name}">${p.name}</option>`).join('');
+  document.getElementById('f-category').innerHTML  = categories.map(c=>`<option value="${c.name}">${c.name}</option>`).join('');
+}
+function openAddModal(id=null) {
+  editId=id; buildSelects();
+  document.getElementById('add-modal').classList.add('open');
+  const today=new Date().toISOString().split('T')[0];
+  ['f-product','f-note'].forEach(i=>document.getElementById(i).value='');
+  ['f-cost','f-sell','f-shipping'].forEach(i=>document.getElementById(i).value='');
+  document.getElementById('f-fee-rate').value='10';
+  document.getElementById('f-qty').value='1';
+  document.getElementById('f-list-date').value=today;
+  document.getElementById('f-date').value='';
+  document.getElementById('f-platform').value=platforms[0]?.name||'';
+  document.getElementById('f-category').value=categories[0]?.name||'';
+  document.getElementById('modal-title-text').textContent='商品を追加';
+  calcAuto();
+  if(id!==null){
+    const d=deals.find(x=>x.id===id);
+    if(d){
+      document.getElementById('f-product').value  =d.product||'';
+      document.getElementById('f-platform').value =d.platform||platforms[0]?.name||'';
+      document.getElementById('f-category').value =d.category||categories[0]?.name||'';
+      document.getElementById('f-list-date').value=d.listDate||today;
+      document.getElementById('f-date').value     =d.date||'';
+      document.getElementById('f-cost').value     =d.cost||'';
+      document.getElementById('f-sell').value     =d.sell||'';
+      document.getElementById('f-fee-rate').value =d.feeRate||'10';
+      document.getElementById('f-shipping').value =d.shipping||'';
+      document.getElementById('f-qty').value      =d.qty||'1';
+      document.getElementById('f-note').value     =d.note||'';
+      document.getElementById('modal-title-text').textContent='商品を編集';
+      calcAuto();
+    }
+  }
+}
+function closeModal() { document.getElementById('add-modal').classList.remove('open'); editId=null; }
+
+function saveDeal() {
+  const product=document.getElementById('f-product').value.trim();
+  if(!product){showToast('商品名を入力してください');return;}
+  const cost    =parseFloat(document.getElementById('f-cost').value)||0;
+  const sell    =parseFloat(document.getElementById('f-sell').value)||0;
+  const feeRate =parseFloat(document.getElementById('f-fee-rate').value)||0;
+  const shipping=parseFloat(document.getElementById('f-shipping').value)||0;
+  const qty     =parseFloat(document.getElementById('f-qty').value)||1;
+  const listDate=document.getElementById('f-list-date').value;
+  const saleDate=document.getElementById('f-date').value;
+  const salesAmt =sell*qty;
+  const feeAmt   =salesAmt*(feeRate/100);
+  const shipTotal=shipping*qty;
+  const costTotal=cost*qty;
+  const profit   =salesAmt-feeAmt-shipTotal-costTotal;
+  const days     =calcDays(listDate,saleDate);
+  const deal={
+    id:editId!==null?editId:Date.now(),
+    product,
+    platform:document.getElementById('f-platform').value,
+    category:document.getElementById('f-category').value,
+    listDate,date:saleDate,
+    cost,sell,feeRate,shipping,qty,
+    salesAmt,feeAmt,shipTotal,costTotal,profit,days,
+    note:document.getElementById('f-note').value.trim(),
+  };
+  if(editId!==null){const idx=deals.findIndex(x=>x.id===editId);if(idx>=0)deals[idx]=deal;}
+  else deals.unshift(deal);
+  save();closeModal();render();
+  showToast(editId!==null?'商品を更新しました':'商品を追加しました');
+}
+function deleteDeal(id){
+  if(!confirm('この商品を削除しますか？'))return;
+  deals=deals.filter(x=>x.id!==id);save();render();showToast('商品を削除しました');
+}
+
+// ===== フィルター =====
+function setFilter(f,el){
+  currentFilter=f;
+  document.querySelectorAll('.filter-chip').forEach(c=>c.classList.remove('active'));
+  el.classList.add('active');renderDeals();
+}
+function filteredDeals(){
+  if(currentFilter==='all') return deals;
+  return deals.filter(d=>d.platform===currentFilter||d.category===currentFilter);
+}
+
+// ===== レンダリング =====
+function render(){
+  renderDashboard();renderDeals();renderMonthly();renderPlatforms();renderFilters();renderSettings();
+  if(document.getElementById('page-graph').classList.contains('active')) renderGraph();
+}
+
+function renderFilters(){
+  const chips=[{f:'all',label:'すべて'},...platforms.map(p=>({f:p.name,label:p.name})),...categories.map(c=>({f:c.name,label:c.name}))];
+  document.getElementById('filter-row').innerHTML=chips.map(c=>
+    `<button class="filter-chip${currentFilter===c.f?' active':''}" onclick="setFilter('${c.f.replace(/'/g,"\\'")}',this)">${c.name||c.label}</button>`
+  ).join('');
+}
+
+function renderDashboard(){
+  const now=new Date();
+  const ym=`${now.getFullYear()}-${String(now.getMonth()+1).padStart(2,'0')}`;
+  const thisMonth=deals.filter(d=>(d.date||d.listDate||'').startsWith(ym));
+  const mSales =thisMonth.reduce((s,d)=>s+(d.salesAmt||0),0);
+  const mProfit=thisMonth.reduce((s,d)=>s+(d.profit||0),0);
+  const mRate  =mSales>0?mProfit/mSales*100:0;
+  const tSales =deals.reduce((s,d)=>s+(d.salesAmt||0),0);
+  const tProfit=deals.reduce((s,d)=>s+(d.profit||0),0);
+  const tRate  =tSales>0?tProfit/tSales*100:0;
+  const daysArr=deals.filter(d=>d.days!=null&&d.days>=0).map(d=>d.days);
+  const avgDays=daysArr.length>0?(daysArr.reduce((a,b)=>a+b,0)/daysArr.length).toFixed(1):'—';
+
+  document.getElementById('this-month-label').textContent=`${now.getFullYear()}年${now.getMonth()+1}月`;
+  document.getElementById('this-month-sales').textContent=fmt(mSales);
+  document.getElementById('this-month-profit').textContent=fmt(mProfit);
+  document.getElementById('this-month-rate').textContent=`利益率 ${mRate.toFixed(1)}%`;
+  document.getElementById('total-sales').textContent=fmt(tSales);
+  document.getElementById('total-profit').textContent=fmt(tProfit);
+  document.getElementById('total-rate-sub').textContent=`利益率 ${tRate.toFixed(1)}%`;
+  document.getElementById('total-sub').textContent=`累計 ${deals.length}件`;
+  document.getElementById('total-deals').textContent=deals.length;
+  document.getElementById('avg-days').textContent=avgDays;
+
+  const colors=['pink','blue','green','orange','purple'];
+  document.getElementById('category-grid').innerHTML=categories.map((c,i)=>{
+    const cnt=deals.filter(d=>d.category===c.name).length;
+    return `<div class="summary-card ${colors[i%colors.length]}"><div class="card-label">${c.name}</div><div class="card-value ${colors[i%colors.length]}">${cnt}</div><div class="card-sub">件</div></div>`;
+  }).join('');
+
+  const recent=deals.slice(0,3);
+  document.getElementById('recent-deals').innerHTML=recent.length===0
+    ?`<div class="empty"><div class="empty-icon">🛍️</div><div class="empty-text">商品がありません</div></div>`
+    :recent.map(d=>dealCard(d)).join('');
+}
+
+function dealCard(d){
+  const color=platColor(d.platform);
+  const rate=d.salesAmt>0?(d.profit/d.salesAmt*100).toFixed(1):'—';
+  const roi =d.costTotal>0?(d.profit/d.costTotal*100).toFixed(1):'—';
+  const period=d.days!=null?`${d.days}日`:'—';
+  return `<div class="deal-card" style="border-left:3px solid ${color}">
+    <div class="deal-header">
+      <div>
+        <div class="deal-product-name">${d.product}</div>
+        <div class="deal-meta"><span style="color:${color};font-weight:700">${d.platform}</span><span style="color:var(--text3);margin-left:6px">${d.category||''}</span></div>
+      </div>
+      <span class="deal-badge" style="background:${color}22;color:${color}">${d.platform}</span>
+    </div>
+    ${(d.listDate||d.date)?`<div class="deal-period">📅 掲載：${d.listDate||'—'} → 販売：${d.date||'—'}（${period}）</div>`:''}
+    <div class="deal-numbers">
+      <div class="deal-num"><div class="deal-num-label">売上</div><div class="deal-num-value">${fmt(d.salesAmt)}</div></div>
+      <div class="deal-num"><div class="deal-num-label">純利益</div><div class="deal-num-value profit">${fmt(d.profit)}</div></div>
+      <div class="deal-num"><div class="deal-num-label">利益率</div><div class="deal-num-value rate">${rate}%</div></div>
+      <div class="deal-num"><div class="deal-num-label">手数料</div><div class="deal-num-value">${fmt(d.feeAmt)}</div></div>
+      <div class="deal-num"><div class="deal-num-label">送料</div><div class="deal-num-value">${fmt(d.shipTotal)}</div></div>
+      <div class="deal-num"><div class="deal-num-label">ROI</div><div class="deal-num-value days">${roi}%</div></div>
+    </div>
+    ${d.note?`<div style="font-size:10px;color:var(--text3);margin-top:8px;">📝 ${d.note}</div>`:''}
+    <div class="deal-actions">
+      <button class="btn btn-danger" onclick="openAddModal(${d.id})">編集</button>
+      <button class="btn btn-danger" onclick="deleteDeal(${d.id})">削除</button>
+    </div>
+  </div>`;
+}
+
+function renderDeals(){
+  const list=filteredDeals();
+  document.getElementById('deal-list').innerHTML=list.length===0
+    ?`<div class="empty"><div class="empty-icon">🛍️</div><div class="empty-text">商品がありません</div></div>`
+    :list.map(d=>dealCard(d)).join('');
+}
+
+function renderMonthly(){
+  const byMonth={};
+  deals.forEach(d=>{
+    const key=d.date||d.listDate;if(!key)return;
+    const ym=key.substring(0,7);
+    if(!byMonth[ym])byMonth[ym]={sales:0,profit:0,count:0};
+    byMonth[ym].sales+=d.salesAmt||0;byMonth[ym].profit+=d.profit||0;byMonth[ym].count++;
+  });
+  const keys=Object.keys(byMonth).sort().reverse();
+  const el=document.getElementById('month-list');
+  if(keys.length===0){el.innerHTML=`<div class="empty"><div class="empty-icon">📊</div><div class="empty-text">データがありません</div></div>`;return;}
+  el.innerHTML=keys.map(ym=>{
+    const m=byMonth[ym];const rate=m.sales>0?(m.profit/m.sales*100).toFixed(1):'—';
+    const[y,mo]=ym.split('-');
+    return `<div class="month-card">
+      <div class="month-header"><div class="month-name">${y}年${parseInt(mo)}月</div><div class="month-count">${m.count}件</div></div>
+      <div class="month-numbers">
+        <div class="month-item"><div class="month-label">売上</div><div class="month-value blue">${fmt(m.sales)}</div></div>
+        <div class="month-item"><div class="month-label">純利益</div><div class="month-value green">${fmt(m.profit)}</div></div>
+        <div class="month-item"><div class="month-label">利益率</div><div class="month-value orange">${rate}%</div></div>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function renderPlatforms(){
+  const byPlat={};
+  deals.forEach(d=>{
+    const t=d.platform||'未設定';
+    if(!byPlat[t])byPlat[t]={sales:0,profit:0,count:0};
+    byPlat[t].sales+=d.salesAmt||0;byPlat[t].profit+=d.profit||0;byPlat[t].count++;
+  });
+  const sorted=Object.entries(byPlat).sort((a,b)=>b[1].sales-a[1].sales);
+  const maxSales=sorted.length>0?sorted[0][1].sales:1;
+  const el=document.getElementById('platform-list');
+  if(sorted.length===0){el.innerHTML=`<div class="empty"><div class="empty-icon">🏪</div><div class="empty-text">データがありません</div></div>`;return;}
+  el.innerHTML=sorted.map(([name,m])=>{
+    const rate=m.sales>0?(m.profit/m.sales*100).toFixed(1):'—';
+    const barW=maxSales>0?(m.sales/maxSales*100).toFixed(1):0;
+    const color=platColor(name);
+    return `<div class="platform-card">
+      <div class="platform-header"><div class="platform-name" style="color:${color}">${name}</div><div class="platform-count">${m.count}件</div></div>
+      <div class="platform-bar"><div class="platform-bar-fill" style="width:${barW}%;background:${color}"></div></div>
+      <div class="deal-numbers">
+        <div class="deal-num"><div class="deal-num-label">売上合計</div><div class="deal-num-value">${fmt(m.sales)}</div></div>
+        <div class="deal-num"><div class="deal-num-label">純利益</div><div class="deal-num-value profit">${fmt(m.profit)}</div></div>
+        <div class="deal-num"><div class="deal-num-label">利益率</div><div class="deal-num-value rate">${rate}%</div></div>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+// ===== グラフ =====
+function setChartMode(mode,el){
+  chartMode=mode;
+  document.querySelectorAll('.chart-btn').forEach(b=>b.classList.remove('active'));
+  el.classList.add('active');renderGraph();
+}
+
+function renderGraph(){
+  if(mainChart){mainChart.destroy();mainChart=null;}
+  if(subChart){subChart.destroy();subChart=null;}
+  document.getElementById('sub-chart-wrap').style.display='none';
+  document.getElementById('chart-legend').innerHTML='';
+  if(chartMode==='daily')    renderDailyChart();
+  else if(chartMode==='monthly')  renderMonthlyChart();
+  else if(chartMode==='yearly')   renderYearlyChart();
+  else if(chartMode==='platform') renderPlatformChart();
+  else if(chartMode==='category') renderCategoryChart();
+}
+
+function renderDailyChart(){
+  document.getElementById('chart-title-text').textContent='日別売上（媒体ごとに色分け）';
+  // 直近30日
+  const today=new Date();
+  const days30=[];
+  for(let i=29;i>=0;i--){
+    const d=new Date(today);d.setDate(d.getDate()-i);
+    days30.push(d.toISOString().split('T')[0]);
+  }
+  const labels=days30.map(d=>{const[,m,day]=d.split('-');return `${parseInt(m)}/${parseInt(day)}`;});
+
+  // 媒体ごとのデータセット
+  const datasets=platforms.map(p=>{
+    const data=days30.map(date=>{
+      return deals.filter(d=>d.platform===p.name&&(d.date||d.listDate)===date)
+        .reduce((s,d)=>s+(d.salesAmt||0),0);
+    });
+    return {label:p.name,data,backgroundColor:p.color+'99',borderColor:p.color,borderWidth:1,borderRadius:3,stack:'sales'};
+  });
+
+  document.getElementById('chart-legend').innerHTML=platforms.map(p=>
+    `<div class="legend-item"><div class="legend-dot" style="background:${p.color}"></div>${p.name}</div>`
+  ).join('');
+
+  const ctx=document.getElementById('main-chart').getContext('2d');
+  mainChart=new Chart(ctx,{type:'bar',data:{labels,datasets},
+    options:{responsive:true,plugins:{legend:{display:false},tooltip:{callbacks:{label:ctx=>`${ctx.dataset.label}: ${fmt(ctx.raw)}`}}},
+      scales:{x:{stacked:true,ticks:{color:'#8888AA',font:{size:9},maxRotation:45},grid:{color:'#2A2A38'}},
+        y:{stacked:true,ticks:{color:'#8888AA',font:{size:9},callback:v=>fmtShort(v)},grid:{color:'#2A2A38'}}}}});
+
+  // 媒体別純利益 積み上げ棒グラフ（サブグラフ）
+  document.getElementById('sub-chart-wrap').style.display='block';
+  document.getElementById('sub-chart-title').textContent='日別純利益（媒体ごとに色分け）';
+  const profitDatasets=platforms.map(p=>{
+    const data=days30.map(date=>
+      deals.filter(d=>d.platform===p.name&&(d.date||d.listDate)===date)
+        .reduce((s,d)=>s+(d.profit||0),0)
+    );
+    return {label:p.name,data,backgroundColor:p.color+'99',borderColor:p.color,borderWidth:1,borderRadius:3,stack:'profit'};
+  });
+  const ctx2=document.getElementById('sub-chart').getContext('2d');
+  subChart=new Chart(ctx2,{type:'bar',data:{labels,datasets:profitDatasets},
+    options:{responsive:true,plugins:{legend:{display:false},tooltip:{callbacks:{label:ctx=>`${ctx.dataset.label}: ${fmt(ctx.raw)}`}}},
+      scales:{x:{stacked:true,ticks:{color:'#8888AA',font:{size:9},maxRotation:45},grid:{color:'#2A2A38'}},
+        y:{stacked:true,ticks:{color:'#8888AA',font:{size:9},callback:v=>fmtShort(v)},grid:{color:'#2A2A38'}}}}});
+}
+
+function renderMonthlyChart(){
+  document.getElementById('chart-title-text').textContent='月次売上（媒体ごとに色分け）';
+  // 全月リスト
+  const allDates=deals.map(d=>d.date||d.listDate).filter(Boolean).sort();
+  if(allDates.length===0)return;
+  const minYM=allDates[0].substring(0,7);
+  const maxYM=allDates[allDates.length-1].substring(0,7);
+  const months=[];
+  let cur=new Date(minYM+'-01');
+  const end=new Date(maxYM+'-01');
+  while(cur<=end){
+    months.push(`${cur.getFullYear()}-${String(cur.getMonth()+1).padStart(2,'0')}`);
+    cur.setMonth(cur.getMonth()+1);
+  }
+  const labels=months.map(ym=>{const[y,m]=ym.split('-');return `${y.slice(2)}/${parseInt(m)}月`;});
+  const datasets=platforms.map(p=>({
+    label:p.name,
+    data:months.map(ym=>deals.filter(d=>d.platform===p.name&&(d.date||d.listDate||'').startsWith(ym)).reduce((s,d)=>s+(d.salesAmt||0),0)),
+    backgroundColor:p.color+'99',borderColor:p.color,borderWidth:1,borderRadius:4,stack:'s',
+  }));
+  document.getElementById('chart-legend').innerHTML=platforms.map(p=>`<div class="legend-item"><div class="legend-dot" style="background:${p.color}"></div>${p.name}</div>`).join('');
+  const ctx=document.getElementById('main-chart').getContext('2d');
+  mainChart=new Chart(ctx,{type:'bar',data:{labels,datasets},
+    options:{responsive:true,plugins:{legend:{display:false},tooltip:{callbacks:{label:ctx=>`${ctx.dataset.label}: ${fmt(ctx.raw)}`}}},
+      scales:{x:{stacked:true,ticks:{color:'#8888AA',font:{size:10}},grid:{color:'#2A2A38'}},
+        y:{stacked:true,ticks:{color:'#8888AA',font:{size:10},callback:v=>fmtShort(v)},grid:{color:'#2A2A38'}}}}});
+  // 媒体別利益 積み上げ棒グラフ
+  const profitDatasets=platforms.map(p=>({
+    label:p.name,
+    data:months.map(ym=>deals.filter(d=>d.platform===p.name&&(d.date||d.listDate||'').startsWith(ym)).reduce((s,d)=>s+(d.profit||0),0)),
+    backgroundColor:p.color+'99',borderColor:p.color,borderWidth:1,borderRadius:4,stack:'p',
+  }));
+  document.getElementById('sub-chart-wrap').style.display='block';
+  document.getElementById('sub-chart-title').textContent='月次利益（媒体ごとに色分け）';
+  const ctx2=document.getElementById('sub-chart').getContext('2d');
+  subChart=new Chart(ctx2,{type:'bar',data:{labels,datasets:profitDatasets},
+    options:{responsive:true,plugins:{legend:{display:false},tooltip:{callbacks:{label:ctx=>`${ctx.dataset.label}: ${fmt(ctx.raw)}`}}},
+      scales:{x:{stacked:true,ticks:{color:'#8888AA',font:{size:10}},grid:{color:'#2A2A38'}},
+        y:{stacked:true,ticks:{color:'#8888AA',font:{size:10},callback:v=>fmtShort(v)},grid:{color:'#2A2A38'}}}}});
+}
+
+function renderYearlyChart(){
+  document.getElementById('chart-title-text').textContent='年間売上比較（媒体ごとに色分け）';
+  const years=[...new Set(deals.map(d=>(d.date||d.listDate||'').substring(0,4)).filter(Boolean))].sort();
+  if(years.length===0)return;
+  const datasets=platforms.map(p=>({
+    label:p.name,
+    data:years.map(y=>deals.filter(d=>d.platform===p.name&&(d.date||d.listDate||'').startsWith(y)).reduce((s,d)=>s+(d.salesAmt||0),0)),
+    backgroundColor:p.color+'99',borderColor:p.color,borderWidth:1,borderRadius:6,stack:'s',
+  }));
+  document.getElementById('chart-legend').innerHTML=platforms.map(p=>`<div class="legend-item"><div class="legend-dot" style="background:${p.color}"></div>${p.name}</div>`).join('');
+  const ctx=document.getElementById('main-chart').getContext('2d');
+  mainChart=new Chart(ctx,{type:'bar',data:{labels:years.map(y=>y+'年'),datasets},
+    options:{responsive:true,plugins:{legend:{display:false},tooltip:{callbacks:{label:ctx=>`${ctx.dataset.label}: ${fmt(ctx.raw)}`}}},
+      scales:{x:{stacked:true,ticks:{color:'#8888AA',font:{size:11}},grid:{color:'#2A2A38'}},
+        y:{stacked:true,ticks:{color:'#8888AA',font:{size:10},callback:v=>fmtShort(v)},grid:{color:'#2A2A38'}}}}});
+}
+
+function renderPlatformChart(){
+  document.getElementById('chart-title-text').textContent='媒体別売上割合';
+  const entries=platforms.map(p=>({name:p.name,color:p.color,sales:deals.filter(d=>d.platform===p.name).reduce((s,d)=>s+(d.salesAmt||0),0)})).filter(p=>p.sales>0);
+  document.getElementById('chart-legend').innerHTML=entries.map(p=>`<div class="legend-item"><div class="legend-dot" style="background:${p.color}"></div>${p.name}</div>`).join('');
+  const ctx=document.getElementById('main-chart').getContext('2d');
+  mainChart=new Chart(ctx,{type:'doughnut',data:{labels:entries.map(p=>p.name),datasets:[{data:entries.map(p=>p.sales),backgroundColor:entries.map(p=>p.color+'CC'),borderColor:entries.map(p=>p.color),borderWidth:2}]},
+    options:{responsive:true,plugins:{legend:{display:false},tooltip:{callbacks:{label:ctx=>`${ctx.label}: ${fmt(ctx.raw)}`}}},cutout:'60%'}});
+}
+
+function renderCategoryChart(){
+  document.getElementById('chart-title-text').textContent='カテゴリー別売上割合';
+  const catColors=['#F75F9A','#4F8EF7','#34D89A','#F7924F','#C47BF7'];
+  const entries=categories.map((c,i)=>({name:c.name,color:catColors[i%catColors.length],sales:deals.filter(d=>d.category===c.name).reduce((s,d)=>s+(d.salesAmt||0),0)})).filter(c=>c.sales>0);
+  document.getElementById('chart-legend').innerHTML=entries.map(c=>`<div class="legend-item"><div class="legend-dot" style="background:${c.color}"></div>${c.name}</div>`).join('');
+  const ctx=document.getElementById('main-chart').getContext('2d');
+  mainChart=new Chart(ctx,{type:'doughnut',data:{labels:entries.map(c=>c.name),datasets:[{data:entries.map(c=>c.sales),backgroundColor:entries.map(c=>c.color+'CC'),borderColor:entries.map(c=>c.color),borderWidth:2}]},
+    options:{responsive:true,plugins:{legend:{display:false},tooltip:{callbacks:{label:ctx=>`${ctx.label}: ${fmt(ctx.raw)}`}}},cutout:'60%'}});
+}
+
+// ===== 設定 =====
+function renderSettings(){
+  // 媒体設定
+  document.getElementById('platform-settings').innerHTML=platforms.map((p,i)=>`
+    <div class="type-item">
+      <div class="type-dot" style="background:${p.color}"></div>
+      <input style="flex:1;background:var(--input-bg);border:1px solid var(--border);border-radius:var(--radius-sm);padding:8px 10px;color:var(--text);font-size:13px;font-family:inherit;outline:none;" type="text" value="${p.name}" id="pname-${i}">
+      <div class="type-color" style="background:${p.color}">
+        <input type="color" value="${p.color}" id="pcolor-${i}" onchange="this.parentNode.style.background=this.value;document.querySelectorAll('#platform-settings .type-dot')[${i}].style.background=this.value;">
+      </div>
+    </div>`).join('');
+  // カテゴリー設定
+  document.getElementById('category-settings').innerHTML=categories.map((c,i)=>`
+    <div class="type-item">
+      <div style="width:10px;height:10px;border-radius:50%;background:var(--text2);flex-shrink:0;"></div>
+      <input style="flex:1;background:var(--input-bg);border:1px solid var(--border);border-radius:var(--radius-sm);padding:8px 10px;color:var(--text);font-size:13px;font-family:inherit;outline:none;" type="text" value="${c.name}" id="cname-${i}">
+    </div>`).join('');
+}
+
+function savePlatforms(){
+  platforms=platforms.map((p,i)=>({name:document.getElementById(`pname-${i}`).value.trim()||p.name,color:document.getElementById(`pcolor-${i}`).value}));
+  savePlatformsStorage();render();showToast('媒体設定を保存しました');
+}
+function saveCategories(){
+  categories=categories.map((c,i)=>({name:document.getElementById(`cname-${i}`).value.trim()||c.name}));
+  saveCategoriesStorage();render();showToast('カテゴリーを保存しました');
+}
+
+// ===== データ管理 =====
+function exportData(){
+  const blob=new Blob([JSON.stringify({deals,platforms,categories},null,2)],{type:'application/json'});
+  const url=URL.createObjectURL(blob);const a=document.createElement('a');
+  a.href=url;a.download='frima_data.json';a.click();URL.revokeObjectURL(url);showToast('エクスポートしました');
+}
+function importData(){document.getElementById('import-file').click();}
+function handleImport(e){
+  const file=e.target.files[0];if(!file)return;
+  const r=new FileReader();
+  r.onload=ev=>{
+    try{const d=JSON.parse(ev.target.result);
+      if(d.deals)deals=d.deals;if(d.platforms)platforms=d.platforms;if(d.categories)categories=d.categories;
+      save();savePlatformsStorage();saveCategoriesStorage();render();showToast('インポートしました');
+    }catch{showToast('ファイルの形式が正しくありません');}
+  };r.readAsText(file);e.target.value='';
+}
+function clearData(){deals=[];platforms=DEFAULT_PLATFORMS;categories=DEFAULT_CATEGORIES;save();savePlatformsStorage();saveCategoriesStorage();render();showToast('データを削除しました');}
+
+// ===== ページ切替 =====
+function showPage(id){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.getElementById('page-'+id).classList.add('active');
+  const pages=['dashboard','deals','graph','monthly','platforms'];
+  document.querySelectorAll('.tab').forEach((t,i)=>t.classList.toggle('active',pages[i]===id));
+  if(id==='graph')renderGraph();
+}
+
+// ===== トースト =====
+function showToast(msg){
+  const t=document.getElementById('toast');t.textContent=msg;t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'),2500);
+}
+
+// ===== Chart.js 読み込み =====
+const script=document.createElement('script');
+script.src='https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.0/chart.umd.min.js';
+script.onload=()=>render();
+document.head.appendChild(script);
+</script>
+
+
+</body></html>
